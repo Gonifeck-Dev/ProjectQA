@@ -34,6 +34,7 @@ Característica: Barra de tareas
       | 640   |
 
     # Falla esperada: a 500 px el español ocupa más que el inglés y la ventana no crece.
+    # Issue: https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1
     @known-issue
     Ejemplos:
       | ancho |
