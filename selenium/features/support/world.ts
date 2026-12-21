@@ -18,6 +18,8 @@ setWorldConstructor(PortfolioWorld)
 Before(async function (this: PortfolioWorld) {
     const options = new chrome.Options() // separado: los tipos 4.35 fallan si se encadena addArguments
     options.addArguments(`--lang=${config.language}`, `--window-size=${config.windowSize.width},${config.windowSize.height}`)
+    // En Linux Chrome ignora --lang y usa el LANG del sistema; esta preferencia fija navigator.languages
+    options.setUserPreferences({ "intl.accept_languages": config.language })
     // headless no tiene mouse: sin esto, (pointer: fine) es false y el Portafolio no ofrece redimensionar
     options.addArguments("--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2")
     if (config.headless) options.addArguments("--headless=new")
