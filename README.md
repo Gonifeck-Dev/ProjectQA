@@ -65,3 +65,17 @@ Cada enlace lleva al escenario en su archivo `.feature`.
 - **Las fallas conocidas quedan a la vista.** El escenario que falla se etiqueta `@known-issue` y enlaza a su issue, en vez de borrarlo o hacerlo pasar. En Actions también se ejecuta, así que el run queda en rojo hasta que se arregle el #1.
 - **Falencias como issues en el repo del producto**, con plantilla y severidad, como se haría en Jira.
 - **Gherkin en español** y **versiones exactas** con `package-lock.json`, para que cualquiera obtenga el mismo resultado.
+
+## Integración continua (GitHub Actions)
+
+El workflow [Pruebas](.github/workflows/pruebas.yml) corre la suite de Selenium en un runner Ubuntu con Chrome headless y sube el reporte de Cucumber como artifact (`reporte-selenium`). Se lanza a mano desde **Actions → Pruebas → Run workflow**; para correrlo en tu cuenta, haz fork del repo.
+
+Resultado esperado: **rojo, con 22 escenarios: 21 pasan y 1 falla** (el `@known-issue` del [#1](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1)).
+
+### Problema encontrado: las pruebas dependían del idioma del equipo
+
+- **Síntoma:** en el [primer run](https://github.com/Gonifeck-Dev/ProyectQA/actions/runs/50866462927) fallaron los 22 escenarios en el primer paso: `No hay ventana con título "Símbolo de MS-DOS"`. En local pasaban 21.
+- **Causa:** el Portafolio elige el idioma con `navigator.languages`. En Linux, Chrome ignora `--lang` y toma el idioma de la variable `LANG` del sistema: en mi equipo `es_CL.UTF-8`, en el runner `C.UTF-8` (inglés). El Portafolio abría en inglés y la ventana se llamaba "MS-DOS Prompt".
+- **Cómo se confirmó:** se reprodujo en local con `LANG=C.UTF-8`: el mismo error.
+- **Solución:** fijar la preferencia de Chrome `intl.accept_languages` en el navegador de las pruebas ([commit 1fff5ba](https://github.com/Gonifeck-Dev/ProyectQA/commit/1fff5ba)). Con `LANG=C.UTF-8` y en el [run siguiente](https://github.com/Gonifeck-Dev/ProyectQA/actions/runs/50867683504): 21 pasan y 1 falla (#1).
+- **Lección:** una prueba que pasa solo en una máquina depende de algo que no controla. Correr en CI sirve justamente para descubrir esas dependencias ocultas del entorno.
