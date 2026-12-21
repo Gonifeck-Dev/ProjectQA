@@ -1,0 +1,6 @@
+# Notas privadas de trabajo: traspaso y estado de aprendizaje
+.backstage/
+.vibe-wise/
+
+# Herramientas de desarrollo con Claude Code (agentes, permisos locales): no son parte del proyecto
+.claude/
