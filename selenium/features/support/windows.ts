@@ -76,11 +76,13 @@ export async function waitForSavedPosition(driver: WebDriver, position: {x: numb
     }, config.timeoutMs, `El escritorio no se guardó con una ventana en (${position.x}, ${position.y})`)
 }
 
-/** Espera a que la ventana con `title` sea visible tras cargar la página. */
+/** Espera a que la ventana con `title` sea visible tras cargar la página, y a que carguen las fuentes. */
 export async function waitForWindow(driver: WebDriver, title: string): Promise<WebElement> {
     await driver.wait(until.elementLocated(By.css(".window")), config.timeoutMs)
     const appWindow = await findWindow(driver, title)
     await driver.wait(until.elementIsVisible(appWindow), config.timeoutMs)
+    // la ventana aparece con la fuente de reemplazo y cambia de alto al cargar las fuentes web: medir antes da datos falsos
+    await driver.executeAsyncScript("document.fonts.ready.then(() => arguments[arguments.length - 1]())")
     return appWindow
 }
 

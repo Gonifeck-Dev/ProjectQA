@@ -1,6 +1,6 @@
 import {expect} from "@playwright/test"
 import {Then, When} from "./fixtures.ts"
-import {desktopRect, dragBy, dragTo, expectClose, rectOf, viewportSize, waitForSavedPosition, windowByTitle} from "./windows.ts"
+import {desktopRect, dragBy, dragTo, expectClose, rectOf, viewportSize, waitForSavedPosition, waitForWindow, windowByTitle} from "./windows.ts"
 
 /** Margen en px entre el puntero y el borde (o los botones _ □ X) al tomar la barra de título. */
 const GRAB_MARGIN = 10
@@ -36,7 +36,7 @@ When("recargo la página cuando se guardó la posición de la ventana {string}",
     const desktop = await desktopRect(page)
     await waitForSavedPosition(page, {x: Math.round(rect.x - desktop.x), y: Math.round(rect.y - desktop.y)})
     await page.reload()
-    await expect(windowByTitle(page, title)).toBeVisible()
+    await waitForWindow(page, title)
 })
 
 Then("la ventana {string} se desplazó {int} px en horizontal y {int} px en vertical", async ({page, scenario}, title: string, dx: number, dy: number) => {

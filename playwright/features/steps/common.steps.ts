@@ -1,21 +1,21 @@
 import {expect} from "@playwright/test"
 import {config} from "../../config.ts"
 import {Given, Then, When} from "./fixtures.ts"
-import {DESKTOP_STORAGE_KEY, desktopRect, expectClose, rectOf, visibleSize, windowByTitle} from "./windows.ts"
+import {DESKTOP_STORAGE_KEY, desktopRect, expectClose, rectOf, visibleSize, waitForWindow, windowByTitle} from "./windows.ts"
 
 /** Ventana que el Portafolio abre al cargar, con su título en español. */
 const START_WINDOW = "Símbolo de MS-DOS"
 
 Given("que abro el Portafolio", async ({page}) => {
     await page.goto(config.baseUrl)
-    await expect(windowByTitle(page, START_WINDOW)).toBeVisible()
+    await waitForWindow(page, START_WINDOW)
 })
 
 Given("que el escritorio guardado es:", async ({page}, savedDesktop: string) => {
     await page.goto(config.baseUrl)
     await page.evaluate(([key, value]) => localStorage.setItem(key, value), [DESKTOP_STORAGE_KEY, savedDesktop])
     await page.reload()
-    await expect(windowByTitle(page, START_WINDOW)).toBeVisible()
+    await waitForWindow(page, START_WINDOW)
 })
 
 When("anoto la posición y el tamaño de la ventana {string}", async ({page, scenario}, title: string) => {

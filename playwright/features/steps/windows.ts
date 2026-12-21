@@ -14,6 +14,13 @@ export function windowByTitle(page: Page, title: string): Locator {
     return page.locator(".window").filter({has: page.locator(".window-title").getByText(title, {exact: true})})
 }
 
+/** Espera a que la ventana con `title` sea visible y a que carguen las fuentes. */
+export async function waitForWindow(page: Page, title: string): Promise<void> {
+    await expect(windowByTitle(page, title)).toBeVisible()
+    // la ventana aparece con la fuente de reemplazo y cambia de alto al cargar las fuentes web: medir antes da datos falsos
+    await page.evaluate(async () => { await document.fonts.ready })
+}
+
 /** Grip de la esquina inferior derecha: vive en el contenedor de react-rnd, no dentro de `.window`. */
 export function gripOf(appWindow: Locator): Locator {
     return appWindow.locator("xpath=./ancestor::div[contains(@class, 'react-draggable')][1]//*[contains(@class, 'window-grip')]")

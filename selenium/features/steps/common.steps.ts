@@ -49,10 +49,15 @@ Then("la ventana {string} está oculta pero sigue en la página", async function
 })
 
 Then("la ventana {string} cabe en el escritorio", async function (this: PortfolioWorld, title: string) {
-    const rect = await rectOf(this.driver, await findWindow(this.driver, title))
-    const desktop = await desktopRect(this.driver)
-    assert.ok(rect.width <= desktop.width + config.tolerancePx, `ancho ${rect.width} > escritorio ${desktop.width}`)
-    assert.ok(rect.height <= desktop.height + config.tolerancePx, `alto ${rect.height} > escritorio ${desktop.height}`)
+    const appWindow = await findWindow(this.driver, title)
+    let excess = 0
+    // reintenta: tras cambiar el tamaño del navegador, el Portafolio ajusta la ventana en el siguiente render
+    await this.driver.wait(async () => {
+        const rect = await rectOf(this.driver, appWindow)
+        const desktop = await desktopRect(this.driver)
+        excess = Math.max(rect.width - desktop.width, rect.height - desktop.height)
+        return excess <= config.tolerancePx
+    }, config.timeoutMs).catch(() => assert.fail(`La ventana "${title}" sigue ${excess} px más grande que el escritorio`))
 })
 
 Then("quedan al menos {int} px visibles de la ventana {string}", async function (this: PortfolioWorld, minVisible: number, title: string) {

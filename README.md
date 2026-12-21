@@ -6,7 +6,7 @@ k6 planificado para después.
 
 ## Resultado
 
-**22 escenarios en cada herramienta: 21 pasan y 1 falla conocida** (ejecución del 2026-12-21).
+**23 escenarios en cada herramienta: 21 pasan y 2 fallas conocidas** (ejecución del 2026-12-21).
 
 - Reportes de Cucumber de [Selenium](https://gonifeck-dev.github.io/ProyectQA/selenium.html) y de [Playwright](https://gonifeck-dev.github.io/ProyectQA/playwright.html): cada paso, su duración y, en la falla, captura de pantalla y log de consola.
 - [Página de reportes](https://gonifeck-dev.github.io/ProyectQA/)
@@ -22,8 +22,9 @@ Reportadas como issues en el repo del Portafolio, con [plantilla](.github/ISSUE_
 | [2](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/2)| El tema no cambia en vivo cuando el equipo pasa de oscuro a claro | bug | baja | Selenium + CDP, comprobación puntual | abierto |
 | [3](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/3)| Selector de tema día/noche en el menú Inicio | mejora | — | Revisión del requisito de tema | abierto |
 | [4](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/4)| Agregar `data-testid` a ventana, barra de título, botones, grip y botón de idioma | mejora | — | Al escribir las pruebas: los selectores dependen de clases CSS | abierto |
+| [5](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/5)| La ventana cambia de tamaño al cargar las fuentes: mostrar una pantalla de inicio mientras cargan | mejora | — | Investigando una falla intermitente en CI ([escenario](selenium/features/inicio.feature#L7)) | abierto |
 
-La severidad mide el impacto en el usuario, no la urgencia: #1 es media porque el propósito del Portafolio es visual; #2 es baja porque casi nadie cambia el tema del sistema mientras navega.
+La severidad mide el impacto en el usuario, no la urgencia: #1 es media porque el propósito del Portafolio es visual; #2 es baja porque casi nadie cambia el tema del sistema mientras navega. #5 es una mejora con prioridad alta y complejidad baja: es lo primero que ve quien entra.
 
 ## Pruebas realizadas
 
@@ -55,6 +56,9 @@ Cada enlace lleva al escenario en su archivo `.feature`.
 - [Cambiar de español a inglés no deja contenido fuera de la vista](selenium/features/barra-de-tareas.feature#L16) (640 y 500 px)
 - [Cambiar de inglés a español no deja contenido fuera de la vista](selenium/features/barra-de-tareas.feature#L26) (640 px pasa; [500 px falla](selenium/features/barra-de-tareas.feature#L38), `@known-issue` → [#1](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1))
 
+**[Inicio](selenium/features/inicio.feature)**
+- [La ventana no cambia de tamaño cuando terminan de cargar las fuentes](selenium/features/inicio.feature#L8) (falla, `@known-issue` → [#5](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/5))
+
 ## Decisiones
 
 - **Un repo, una carpeta independiente por herramienta.** Tres repos repetirían lo mismo y una rama por herramienta escondería proyectos. Cada carpeta tiene su propia configuración y dependencias.
@@ -70,7 +74,7 @@ Cada enlace lleva al escenario en su archivo `.feature`.
 
 El workflow [Pruebas](.github/workflows/pruebas.yml) corre las suites de Selenium y de Playwright en paralelo, en runners Ubuntu con Chrome headless, y sube cada reporte de Cucumber como artifact (`reporte-selenium`, `reporte-playwright`). Se lanza a mano desde **Actions → Pruebas → Run workflow**; para correrlo en tu cuenta, haz fork del repo.
 
-Resultado esperado en cada job: **rojo, con 22 escenarios: 21 pasan y 1 falla** (el `@known-issue` del [#1](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1)).
+Resultado esperado en cada job: **rojo, con 23 escenarios: 21 pasan y 2 fallan** (los `@known-issue` del [#1](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1) y del [#5](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/5)).
 
 ### Problema encontrado: las pruebas dependían del idioma del equipo
 
@@ -80,9 +84,18 @@ Resultado esperado en cada job: **rojo, con 22 escenarios: 21 pasan y 1 falla** 
 - **Solución:** fijar la preferencia de Chrome `intl.accept_languages` en el navegador de las pruebas ([commit 1fff5ba](https://github.com/Gonifeck-Dev/ProyectQA/commit/1fff5ba)). Con `LANG=C.UTF-8` y en el [run siguiente](https://github.com/Gonifeck-Dev/ProyectQA/actions/runs/50867683504): 21 pasan y 1 falla (#1).
 - **Lección:** una prueba que pasa solo en una máquina depende de algo que no controla. Correr en CI sirve justamente para descubrir esas dependencias ocultas del entorno.
 
+### Problema encontrado: fallas intermitentes en Selenium
+
+- **Síntoma:** con el mismo código, un [run](https://github.com/Gonifeck-Dev/ProyectQA/actions/runs/50873704497) dio 3 fallas y el [siguiente](https://github.com/Gonifeck-Dev/ProyectQA/actions/runs/50882748967) 1. Las dos de más: `alto: esperaba 464.86, obtuvo 416.86` al restaurar desde la barra de tareas, y `ancho 947 > escritorio 874` tras achicar el navegador.
+- **Causa 1, las fuentes:** la ventana aparece con la fuente de reemplazo (494.72 px de alto) y se achica a 416.86 px cuando cargan las fuentes web. La prueba anotaba el alto a mitad de esa carga. Se confirmó midiendo con las fuentes retrasadas y bloqueadas.
+- **Causa 2, una carrera:** el Portafolio ajusta la ventana al escritorio en el render siguiente al cambio de tamaño; la prueba medía antes.
+- **Solución:** antes de medir, las pruebas esperan `document.fonts.ready`; la comprobación de que la ventana cabe reintenta hasta que se cumple.
+- **Falencia nueva:** el salto de 78 px se ve al entrar, así que se reportó como [#5](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/5) y tiene su propio escenario.
+- **Lección:** esperar a que el elemento sea visible no basta: hay que esperar a que deje de cambiar lo que se va a medir.
+
 ## Selenium vs Playwright
 
-Los mismos 4 `.feature` ([Selenium](selenium/features), [Playwright](playwright/features)) contra el mismo Chrome. Ambas suites dan el mismo resultado: 21 pasan y falla el #1 con los mismos números (`contenido 437 px en 397 px visibles`).
+Los mismos 5 `.feature` ([Selenium](selenium/features), [Playwright](playwright/features)) contra el mismo Chrome. Ambas suites dan el mismo resultado: 21 pasan y fallan el #1 y el #5 con los mismos números (`contenido 437 px en 397 px visibles` y `alto: esperaba 494.72, obtuvo 416.86`).
 
 | | Selenium 4.55 | Playwright 1.66 + playwright-bdd |
 |---|---|---|
@@ -92,10 +105,11 @@ Los mismos 4 `.feature` ([Selenium](selenium/features), [Playwright](playwright/
 | Idioma del navegador | en Linux ignora `--lang`; hubo que fijar `intl.accept_languages` | `locale` en la configuración, sin depender del sistema |
 | Headless y `(pointer: fine)` | `false`: hubo que forzarlo con `--blink-settings` | `true` sin configurar nada |
 | Captura en falla | hook `After` escrito a mano | `screenshot: "only-on-failure"` |
+| Simular red lenta | toda la red, con CDP (`Network.emulateNetworkConditions`) | solo las fuentes, con `page.route` |
 
 Lo que encontró el port:
 
-- **Una carrera que la lentitud de Selenium escondía.** Al achicar el navegador, el Portafolio ajusta la ventana en el render siguiente. Cada comando de Selenium tarda lo suficiente para que eso ya haya ocurrido; Playwright medía antes y el escenario "nunca es más grande que el escritorio" fallaba. No es un bug del Portafolio: se corrigió con una aserción que reintenta hasta que la ventana cabe.
+- **Una carrera que la lentitud de Selenium escondía.** Al achicar el navegador, el Portafolio ajusta la ventana en el render siguiente. En local, cada comando de Selenium tarda lo suficiente para que eso ya haya ocurrido; Playwright medía antes y el escenario "nunca es más grande que el escritorio" fallaba (en CI, Selenium también falló a veces). No es un bug del Portafolio: se corrigió en ambas suites con una aserción que reintenta hasta que la ventana cabe.
 - **`toBeHidden()` también pasa si el elemento no existe.** En "oculta pero sigue en la página" se exige además `toHaveCount(1)`, para no aceptar una ventana cerrada como minimizada.
 - **`page.goto("/")` descarta la ruta de `BASE_URL`** y vuelve a la raíz del dominio. Se detectó forzando una falla que no falló; se usa la URL completa.
 
