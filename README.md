@@ -1,16 +1,16 @@
 # ProyectQA
 
 Pruebas automatizadas de mi [Portafolio](https://gonifeck-dev.github.io/): un escritorio web con ventanas que se mueven, se redimensionan y se minimizan.  
-**Selenium + Cucumber en TypeScript**;   
-Playwright y k6 planificado para después.
+**Selenium + Cucumber** y **Playwright + Cucumber**, en TypeScript, con los mismos escenarios;   
+k6 planificado para después.
 
 ## Resultado
 
-**22 escenarios: 21 pasan y 1 falla conocida** (ejecución del 2026-12-21).
+**22 escenarios en cada herramienta: 21 pasan y 1 falla conocida** (ejecución del 2026-12-21).
 
-- [Reporte de Cucumber](https://gonifeck-dev.github.io/ProyectQA/selenium.html): cada paso, su duración y, en la falla, captura de pantalla y log de consola.
+- Reportes de Cucumber de [Selenium](https://gonifeck-dev.github.io/ProyectQA/selenium.html) y de [Playwright](https://gonifeck-dev.github.io/ProyectQA/playwright.html): cada paso, su duración y, en la falla, captura de pantalla y log de consola.
 - [Página de reportes](https://gonifeck-dev.github.io/ProyectQA/)
-- Para correrlas tú: haz fork del repo y en **Actions → Pruebas** presiona **Run workflow**. El reporte queda como artifact del run.
+- Para correrlas tú: haz fork del repo y en **Actions → Pruebas** presiona **Run workflow**. Los reportes quedan como artifacts del run.
 
 ## Falencias encontradas
 
@@ -68,9 +68,9 @@ Cada enlace lleva al escenario en su archivo `.feature`.
 
 ## Integración continua (GitHub Actions)
 
-El workflow [Pruebas](.github/workflows/pruebas.yml) corre la suite de Selenium en un runner Ubuntu con Chrome headless y sube el reporte de Cucumber como artifact (`reporte-selenium`). Se lanza a mano desde **Actions → Pruebas → Run workflow**; para correrlo en tu cuenta, haz fork del repo.
+El workflow [Pruebas](.github/workflows/pruebas.yml) corre las suites de Selenium y de Playwright en paralelo, en runners Ubuntu con Chrome headless, y sube cada reporte de Cucumber como artifact (`reporte-selenium`, `reporte-playwright`). Se lanza a mano desde **Actions → Pruebas → Run workflow**; para correrlo en tu cuenta, haz fork del repo.
 
-Resultado esperado: **rojo, con 22 escenarios: 21 pasan y 1 falla** (el `@known-issue` del [#1](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1)).
+Resultado esperado en cada job: **rojo, con 22 escenarios: 21 pasan y 1 falla** (el `@known-issue` del [#1](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1)).
 
 ### Problema encontrado: las pruebas dependían del idioma del equipo
 
@@ -79,3 +79,23 @@ Resultado esperado: **rojo, con 22 escenarios: 21 pasan y 1 falla** (el `@known-
 - **Cómo se confirmó:** se reprodujo en local con `LANG=C.UTF-8`: el mismo error.
 - **Solución:** fijar la preferencia de Chrome `intl.accept_languages` en el navegador de las pruebas ([commit 1fff5ba](https://github.com/Gonifeck-Dev/ProyectQA/commit/1fff5ba)). Con `LANG=C.UTF-8` y en el [run siguiente](https://github.com/Gonifeck-Dev/ProyectQA/actions/runs/50867683504): 21 pasan y 1 falla (#1).
 - **Lección:** una prueba que pasa solo en una máquina depende de algo que no controla. Correr en CI sirve justamente para descubrir esas dependencias ocultas del entorno.
+
+## Selenium vs Playwright
+
+Los mismos 4 `.feature` ([Selenium](selenium/features), [Playwright](playwright/features)) contra el mismo Chrome. Ambas suites dan el mismo resultado: 21 pasan y falla el #1 con los mismos números (`contenido 437 px en 397 px visibles`).
+
+| | Selenium 4.55 | Playwright 1.66 + playwright-bdd |
+|---|---|---|
+| Tiempo de la suite (local) | ~31 s | ~10 s |
+| Esperar a la app | esperas explícitas escritas a mano (`driver.wait`) | aserciones que reintentan solas (`expect`, `expect.poll`) |
+| Viewport y modo móvil | Chrome DevTools Protocol (`Emulation.setDeviceMetricsOverride`) | `page.setViewportSize` |
+| Idioma del navegador | en Linux ignora `--lang`; hubo que fijar `intl.accept_languages` | `locale` en la configuración, sin depender del sistema |
+| Headless y `(pointer: fine)` | `false`: hubo que forzarlo con `--blink-settings` | `true` sin configurar nada |
+| Captura en falla | hook `After` escrito a mano | `screenshot: "only-on-failure"` |
+
+Lo que encontró el port:
+
+- **Una carrera que la lentitud de Selenium escondía.** Al achicar el navegador, el Portafolio ajusta la ventana en el render siguiente. Cada comando de Selenium tarda lo suficiente para que eso ya haya ocurrido; Playwright medía antes y el escenario "nunca es más grande que el escritorio" fallaba. No es un bug del Portafolio: se corrigió con una aserción que reintenta hasta que la ventana cabe.
+- **`toBeHidden()` también pasa si el elemento no existe.** En "oculta pero sigue en la página" se exige además `toHaveCount(1)`, para no aceptar una ventana cerrada como minimizada.
+- **`page.goto("/")` descarta la ruta de `BASE_URL`** y vuelve a la raíz del dominio. Se detectó forzando una falla que no falló; se usa la URL completa.
+

@@ -24,3 +24,25 @@ jobs:
         with:
           name: reporte-selenium
           path: selenium/reports/
+
+  playwright:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: playwright
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: playwright/package-lock.json
+      - run: npm ci
+      # usa el Chrome del runner (channel: "chrome"): no hace falta playwright install
+      # Incluye @known-issue: el run queda en rojo hasta que se arregle el issue #1
+      - run: npm test
+      - uses: actions/upload-artifact@v7
+        if: always()   # sube el reporte aunque falle
+        with:
+          name: reporte-playwright
+          path: playwright/reports/
