@@ -1,0 +1,67 @@
+# ProyectQA
+
+Pruebas automatizadas de mi [Portafolio](https://gonifeck-dev.github.io/): un escritorio web con ventanas que se mueven, se redimensionan y se minimizan.  
+**Selenium + Cucumber en TypeScript**;   
+Playwright y k6 planificado para después.
+
+## Resultado
+
+**22 escenarios: 21 pasan y 1 falla conocida** (ejecución del 2026-12-21).
+
+- [Reporte de Cucumber](https://gonifeck-dev.github.io/ProyectQA/selenium.html): cada paso, su duración y, en la falla, captura de pantalla y log de consola.
+- [Página de reportes](https://gonifeck-dev.github.io/ProyectQA/)
+- Para correrlas tú: haz fork del repo y en **Actions → Pruebas** presiona **Run workflow**. El reporte queda como artifact del run.
+
+## Falencias encontradas
+
+Reportadas como issues en el repo del Portafolio, con [plantilla](.github/ISSUE_TEMPLATE/falencia.md): pasos, resultado esperado y obtenido, severidad y evidencia.
+
+| N | Issue | Tipo | Severidad | Cómo se encontró | Estado |
+|--- |---|---|---|---|---|
+| [1](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1)| Al cambiar de inglés a español, la ventana no crece y el contenido queda con scroll | bug | media | Selenium ([escenario](selenium/features/barra-de-tareas.feature#L38)) | abierto |
+| [2](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/2)| El tema no cambia en vivo cuando el equipo pasa de oscuro a claro | bug | baja | Selenium + CDP, comprobación puntual | abierto |
+| [3](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/3)| Selector de tema día/noche en el menú Inicio | mejora | — | Revisión del requisito de tema | abierto |
+| [4](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/4)| Agregar `data-testid` a ventana, barra de título, botones, grip y botón de idioma | mejora | — | Al escribir las pruebas: los selectores dependen de clases CSS | abierto |
+
+La severidad mide el impacto en el usuario, no la urgencia: #1 es media porque el propósito del Portafolio es visual; #2 es baja porque casi nadie cambia el tema del sistema mientras navega.
+
+## Pruebas realizadas
+
+Cada enlace lleva al escenario en su archivo `.feature`.
+
+**[Botones](selenium/features/botones.feature)**
+- [Cerrar la ventana con X](selenium/features/botones.feature#L8)
+- [Minimizar deja la ventana en la barra de tareas](selenium/features/botones.feature#L12)
+- [Maximizar y restaurar](selenium/features/botones.feature#L16)
+- [Abrir una ventana minimizada la devuelve a donde estaba](selenium/features/botones.feature#L23)
+
+**[Mover](selenium/features/mover.feature)**
+- [Arrastrar la ventana por la barra de título](selenium/features/mover.feature#L9)
+- [La ventana no se pierde al arrastrarla al borde derecho, inferior o superior](selenium/features/mover.feature#L14) (3 casos)
+- [La ventana no se pierde al arrastrarla al borde izquierdo](selenium/features/mover.feature#L26)
+- [Recargar mantiene la posición](selenium/features/mover.feature#L32)
+- [Una posición y un tamaño absurdos guardados se acomodan](selenium/features/mover.feature#L38)
+- [Un escritorio guardado dañado se ignora](selenium/features/mover.feature#L46)
+
+**[Redimensionado](selenium/features/redimensionado.feature)**
+- [Agrandar desde la esquina](selenium/features/redimensionado.feature#L10)
+- [La ventana no baja del mínimo legible](selenium/features/redimensionado.feature#L15)
+- [La ventana nunca es más grande que el escritorio](selenium/features/redimensionado.feature#L19)
+- [A 767 px el Portafolio pasa a modo teléfono y la ventana no se mueve](selenium/features/redimensionado.feature#L27)
+- [A 768 px el Portafolio sigue en modo escritorio](selenium/features/redimensionado.feature#L38)
+
+**[Barra de tareas](selenium/features/barra-de-tareas.feature)**
+- [El botón de tarea minimiza y restaura la ventana](selenium/features/barra-de-tareas.feature#L9)
+- [Cambiar de español a inglés no deja contenido fuera de la vista](selenium/features/barra-de-tareas.feature#L16) (640 y 500 px)
+- [Cambiar de inglés a español no deja contenido fuera de la vista](selenium/features/barra-de-tareas.feature#L26) (640 px pasa; [500 px falla](selenium/features/barra-de-tareas.feature#L38), `@known-issue` → [#1](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1))
+
+## Decisiones
+
+- **Un repo, una carpeta independiente por herramienta.** Tres repos repetirían lo mismo y una rama por herramienta escondería proyectos. Cada carpeta tiene su propia configuración y dependencias.
+- **Dónde corre cada prueba.** Las de UI van contra el Portafolio publicado: es tráfico normal. k6 irá contra [QuickPizza](https://github.com/grafana/quickpizza), porque una prueba de carga contra GitHub Pages sería abuso.
+- **El resultado esperado sale del requisito, no del código.** Ejemplo: que queden 80 px visibles de una ventana arrastrada al borde es una decisión de diseño, y así se prueba.
+- **Probar la prueba.** Cada escenario se revisó para que falle si la funcionalidad no hace nada: el paso "cambió respecto de lo anotado" antes de verificar límites, el mínimo exacto (280×180) en vez de "al menos", y en el cambio de idioma una búsqueda binaria que deja la ventana en la altura justa sin scroll antes de cambiar.
+- **Esperas por condición, nunca por tiempo.** La persistencia se espera hasta ver la posición en `localStorage` (se guarda tras 400 ms), no con `sleep`. Las posiciones se miden con `getBoundingClientRect` con tolerancia de ±2 px.
+- **Las fallas conocidas quedan a la vista.** El escenario que falla se etiqueta `@known-issue` y enlaza a su issue, en vez de borrarlo o hacerlo pasar. En Actions también se ejecuta, así que el run queda en rojo hasta que se arregle el #1.
+- **Falencias como issues en el repo del producto**, con plantilla y severidad, como se haría en Jira.
+- **Gherkin en español** y **versiones exactas** con `package-lock.json`, para que cualquiera obtenga el mismo resultado.

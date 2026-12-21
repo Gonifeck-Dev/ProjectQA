@@ -1,0 +1,26 @@
+name: Pruebas
+
+on:
+  workflow_dispatch:   # solo con el botón "Run workflow"
+
+jobs:
+  selenium:
+    runs-on: ubuntu-latest   # trae Chrome instalado
+    defaults:
+      run:
+        working-directory: selenium
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: selenium/package-lock.json
+      - run: npm ci
+      # Incluye @known-issue: el run queda en rojo hasta que se arregle el issue #1
+      - run: npm test
+      - uses: actions/upload-artifact@v7
+        if: always()   # sube el reporte aunque falle
+        with:
+          name: reporte-selenium
+          path: selenium/reports/
