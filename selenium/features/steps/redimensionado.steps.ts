@@ -1,5 +1,5 @@
 import {Then, When} from "@cucumber/cucumber"
-import {By, type WebElement} from "selenium-webdriver"
+import {By, Origin, type WebElement} from "selenium-webdriver"
 import assert from "node:assert/strict"
 import {config} from "../../config.ts"
 import {assertClose, dragBy, dragTo, findWindow, rectOf, setViewport, viewportSize} from "../support/windows.ts"
@@ -48,4 +48,13 @@ Then("el Portafolio está en modo {word}", async function (this: PortfolioWorld,
     await this.driver.wait(
         async () => await this.driver.executeScript("return document.documentElement.hasAttribute('data-mobile')") === expectMobile,
         config.timeoutMs, `El Portafolio no pasó a modo ${mode}`)
+})
+
+When("arrastro la esquina de la ventana {string} {int} px de ancho y {int} px de alto sin soltar", async function (this: PortfolioWorld, title: string, dx: number, dy: number) {
+    // sin release(): se mide con el botón presionado. Cada escenario cierra su Chrome, así que no queda presionado para otro
+    let actions = this.driver.actions().move({origin: await gripOf(await findWindow(this.driver, title))}).press()
+    for (let step = 0; step < 5; step++) actions = actions.move({origin: Origin.POINTER, x: Math.round(dx / 5), y: Math.round(dy / 5), duration: 20})
+    await actions.perform()
+    // espera un cuadro: el Portafolio dibuja el nuevo tamaño en el siguiente render
+    await this.driver.executeAsyncScript("requestAnimationFrame(() => arguments[arguments.length - 1]())")
 })
