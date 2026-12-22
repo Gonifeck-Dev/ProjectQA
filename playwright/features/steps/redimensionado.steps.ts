@@ -53,3 +53,14 @@ When("arrastro la esquina de la ventana {string} {int} px de ancho y {int} px de
     // espera un cuadro: el Portafolio dibuja el nuevo tamaño en el siguiente render
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve(null))))
 })
+
+When("arrastro el borde izquierdo de la ventana {string} {int} px hacia la izquierda sin soltar", async ({page}, title: string, distance: number) => {
+    const rect = await rectOf(windowByTitle(page, title))
+    // el borde de redimensionado de react-rnd cubre los primeros px de la ventana
+    const startX = Math.round(rect.x + 2)
+    const startY = Math.round(rect.y + rect.height / 2)
+    await page.mouse.move(startX, startY)
+    await page.mouse.down()
+    await page.mouse.move(startX - distance, startY, {steps: 5})
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve(null))))
+})

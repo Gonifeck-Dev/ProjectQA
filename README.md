@@ -6,7 +6,7 @@ k6 planificado para después.
 
 ## Resultado
 
-**27 escenarios: 25 pasan y 2 fallas conocidas** (#6 y #7), verificado con Playwright tras cerrar el #1 (ejecución del 2026-12-21).
+**28 escenarios: 27 pasan y 1 falla conocida** (#6), verificado con Playwright tras cerrar el #1 y el #7 (ejecución del 2026-12-21).
 
 - Reportes de Cucumber de [Selenium](https://gonifeck-dev.github.io/ProyectQA/selenium.html) y de [Playwright](https://gonifeck-dev.github.io/ProyectQA/playwright.html): cada paso, su duración y, en la falla, captura de pantalla y log de consola.
 - [Página de reportes](https://gonifeck-dev.github.io/ProyectQA/)
@@ -24,7 +24,7 @@ Reportadas como issues en el repo del Portafolio, con [plantilla](.github/ISSUE_
 | [4](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/4)| Agregar `data-testid` a ventana, barra de título, botones, grip y botón de idioma | mejora | — | Al escribir las pruebas: los selectores dependen de clases CSS | abierto |
 | [5](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/5)| La ventana cambia de tamaño al cargar las fuentes: mostrar una pantalla de inicio mientras cargan | mejora | — | Investigando una falla intermitente en CI ([escenario](selenium/features/inicio.feature#L7)) | cerrado: pantalla de arranque |
 | [6](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/6)| Falta el favicon: ícono genérico en la pestaña y error 404 en la consola | bug | baja | Smoke test ([escenario](selenium/features/inicio.feature#L15)) | abierto |
-| [7](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/7)| El primer redimensionado no se ve hasta soltar el mouse | bug | media | Prueba manual; las pruebas medían después de soltar ([escenario](selenium/features/redimensionado.feature#L45)) | abierto |
+| [7](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/7)| El primer redimensionado no se ve hasta soltar el mouse | bug | media | Prueba manual; las pruebas medían después de soltar ([escenario](selenium/features/redimensionado.feature#L44)) | cerrado: [PR #9](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/pull/9), verificado por QA |
 
 La severidad mide el impacto en el usuario, no la urgencia: #1 es media porque el propósito del Portafolio es visual; #2 es baja porque casi nadie cambia el tema del sistema mientras navega. #5 es una mejora con prioridad alta y complejidad baja: es lo primero que ve quien entra. Ya está cerrado. #6 es baja: no impide usar nada; es presentación. #7 es media: redimensionar es una interacción principal del escritorio y se ve rota la primera vez.
 
@@ -53,7 +53,8 @@ Cada enlace lleva al escenario en su archivo `.feature`.
 - [La ventana nunca es más grande que el escritorio](selenium/features/redimensionado.feature#L19)
 - [A 767 px el Portafolio pasa a modo teléfono y la ventana no se mueve](selenium/features/redimensionado.feature#L27)
 - [A 768 px el Portafolio sigue en modo escritorio](selenium/features/redimensionado.feature#L38)
-- [La ventana cambia de tamaño mientras se arrastra la esquina](selenium/features/redimensionado.feature#L46) (falla, `@known-issue` → [#7](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/7))
+- [La ventana cambia de tamaño mientras se arrastra la esquina](selenium/features/redimensionado.feature#L45) (regresión del [#7](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/7))
+- [La ventana cambia de tamaño mientras se arrastra el borde izquierdo](selenium/features/redimensionado.feature#L52) (regresión del [#7](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/7))
 
 **[Barra de tareas](selenium/features/barra-de-tareas.feature)**
 - [El botón de tarea minimiza y restaura la ventana](selenium/features/barra-de-tareas.feature#L9)
@@ -110,7 +111,7 @@ Selenium no se usa para verificar issues: corre la suite completa con **Run work
 
 El workflow [Pruebas](.github/workflows/pruebas.yml) corre las suites de Selenium y de Playwright en paralelo, en runners Ubuntu con Chrome headless, y sube cada reporte de Cucumber como artifact (`reporte-selenium`, `reporte-playwright`). Se lanza a mano desde **Actions → Pruebas → Run workflow**; para correrlo en tu cuenta, haz fork del repo.
 
-Con **Run workflow** corre la suite completa; resultado esperado en cada job: **rojo, con 27 escenarios: 25 pasan y 2 fallan** (los `@known-issue` del [#6](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/6) y [#7](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/7)). En cada **PR** corre solo el smoke sin fallas conocidas, y debe quedar en verde.
+Con **Run workflow** corre la suite completa; resultado esperado en cada job: **rojo, con 28 escenarios: 27 pasan y 1 falla** (el `@known-issue` del [#6](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/6)). En cada **PR** corre solo el smoke sin fallas conocidas, y debe quedar en verde.
 
 ### Problema encontrado: las pruebas dependían del idioma del equipo
 
@@ -131,7 +132,7 @@ Con **Run workflow** corre la suite completa; resultado esperado en cada job: **
 
 ## Selenium vs Playwright
 
-Los mismos 5 `.feature` ([Selenium](selenium/features), [Playwright](playwright/features)) contra el mismo Chrome. En cada corrida conjunta, ambas suites dieron el mismo resultado: fallaban el #1 (`contenido 437 px en 397 px visibles`, hasta su cierre), el #6 (404 del favicon en la consola) y el #7 (`crecimiento de ancho: esperaba 40, obtuvo 0`). El escenario del #5 falló en ambas con `alto: esperaba 494.72, obtuvo 416.86` hasta que se corrigió.
+Los mismos 5 `.feature` ([Selenium](selenium/features), [Playwright](playwright/features)) contra el mismo Chrome. En cada corrida conjunta, ambas suites dieron el mismo resultado: fallaban el #1 (`contenido 437 px en 397 px visibles`, hasta su cierre), el #6 (404 del favicon en la consola) y el #7 (`crecimiento de ancho: esperaba 40, obtuvo 0`, hasta su cierre). El escenario del #5 falló en ambas con `alto: esperaba 494.72, obtuvo 416.86` hasta que se corrigió.
 
 | | Selenium 4.55 | Playwright 1.66 + playwright-bdd |
 |---|---|---|
