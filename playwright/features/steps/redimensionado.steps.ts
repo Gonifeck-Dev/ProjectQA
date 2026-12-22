@@ -41,3 +41,15 @@ Then("el Portafolio está en modo {word}", async ({page}, mode: string) => {
     if (mode === "teléfono") await expect(html, `El Portafolio no pasó a modo ${mode}`).toHaveAttribute("data-mobile")
     else await expect(html, `El Portafolio no pasó a modo ${mode}`).not.toHaveAttribute("data-mobile")
 })
+
+When("arrastro la esquina de la ventana {string} {int} px de ancho y {int} px de alto sin soltar", async ({page}, title: string, dx: number, dy: number) => {
+    // sin mouse.up(): se mide con el botón presionado. Cada escenario usa su propia página, así que no queda presionado para otro
+    const grip = await rectOf(gripOf(windowByTitle(page, title)))
+    const startX = Math.round(grip.x + grip.width / 2)
+    const startY = Math.round(grip.y + grip.height / 2)
+    await page.mouse.move(startX, startY)
+    await page.mouse.down()
+    await page.mouse.move(startX + dx, startY + dy, {steps: 5})
+    // espera un cuadro: el Portafolio dibuja el nuevo tamaño en el siguiente render
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve(null))))
+})

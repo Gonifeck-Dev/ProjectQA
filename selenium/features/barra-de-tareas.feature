@@ -23,6 +23,7 @@ Característica: Barra de tareas
       | 640   |
       | 500   |
 
+  # Regresión del issue #1 (cerrado): https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1
   @issue-1
   Esquema del escenario: Cambiar de inglés a español con la ventana de <ancho> px no deja contenido fuera de la vista
     Dado cambio el idioma desde la barra de tareas
@@ -33,12 +34,6 @@ Característica: Barra de tareas
     Ejemplos:
       | ancho |
       | 640   |
-
-    # Falla esperada: a 500 px el español ocupa más que el inglés y la ventana no crece.
-    # Issue: https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1
-    @known-issue
-    Ejemplos:
-      | ancho |
       | 500   |
 
   @smoke
