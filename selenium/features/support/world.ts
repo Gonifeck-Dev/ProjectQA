@@ -2,7 +2,7 @@ import {After, Before, setDefaultTimeout, setWorldConstructor, Status, World} fr
 import {Builder, logging} from "selenium-webdriver"
 import chrome from "selenium-webdriver/chrome.js"
 import {config} from "../../config.ts"
-import type {Rect} from "./windows.ts"
+import {setViewport, type Rect} from "./windows.ts"
 
 setDefaultTimeout(30_000)
 
@@ -27,6 +27,8 @@ Before(async function (this: PortfolioWorld) {
     logPrefs.setLevel(logging.Type.BROWSER, logging.Level.ALL)
     options.setLoggingPrefs(logPrefs)
     this.driver = await new Builder().forBrowser("chrome").setChromeOptions(options).build() as chrome.Driver
+    // --window-size incluye la interfaz del navegador (el viewport quedaba en 1280×657): se fija el viewport exacto
+    await setViewport(this.driver, config.windowSize.width, config.windowSize.height)
 })
 
 After(async function (this: PortfolioWorld, {result}) {
