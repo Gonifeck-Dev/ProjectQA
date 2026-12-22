@@ -39,10 +39,9 @@ Característica: Redimensionar la ventana
     Cuando el navegador cambia a 768 por 700 px
     Entonces el Portafolio está en modo escritorio
 
-  # Falla esperada: el primer arrastre de la esquina no cambia la ventana hasta soltar.
-  # Issue: https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/7
-  # Sin redimensionar antes en el mismo escenario: el bug solo ocurre la primera vez.
-  @known-issue @issue-7
+  # Regresión del issue #7 (cerrado): https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/7
+  # Sin redimensionar antes en el mismo escenario: el bug solo ocurría la primera vez.
+  @issue-7
   Escenario: La ventana cambia de tamaño mientras se arrastra la esquina
     Dado anoto la posición y el tamaño de la ventana "Símbolo de MS-DOS"
     Cuando arrastro la esquina de la ventana "Símbolo de MS-DOS" 40 px de ancho y 40 px de alto sin soltar
