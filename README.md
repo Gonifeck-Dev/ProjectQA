@@ -6,7 +6,7 @@ k6 planificado para después.
 
 ## Resultado
 
-**23 escenarios en cada herramienta: 22 pasan y 1 falla conocida** (ejecución del 2026-12-21).
+**26 escenarios en cada herramienta: 24 pasan y 2 fallas conocidas** (#1 y #6) (ejecución del 2026-12-21).
 
 - Reportes de Cucumber de [Selenium](https://gonifeck-dev.github.io/ProyectQA/selenium.html) y de [Playwright](https://gonifeck-dev.github.io/ProyectQA/playwright.html): cada paso, su duración y, en la falla, captura de pantalla y log de consola.
 - [Página de reportes](https://gonifeck-dev.github.io/ProyectQA/)
@@ -18,13 +18,14 @@ Reportadas como issues en el repo del Portafolio, con [plantilla](.github/ISSUE_
 
 | N | Issue | Tipo | Severidad | Cómo se encontró | Estado |
 |--- |---|---|---|---|---|
-| [1](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1)| Al cambiar de inglés a español, la ventana no crece y el contenido queda con scroll | bug | media | Selenium ([escenario](selenium/features/barra-de-tareas.feature#L38)) | abierto |
+| [1](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1)| Al cambiar de inglés a español, la ventana no crece y el contenido queda con scroll | bug | media | Selenium ([escenario](selenium/features/barra-de-tareas.feature#L39)) | abierto |
 | [2](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/2)| El tema no cambia en vivo cuando el equipo pasa de oscuro a claro | bug | baja | Selenium + CDP, comprobación puntual | abierto |
 | [3](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/3)| Selector de tema día/noche en el menú Inicio | mejora | — | Revisión del requisito de tema | abierto |
 | [4](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/4)| Agregar `data-testid` a ventana, barra de título, botones, grip y botón de idioma | mejora | — | Al escribir las pruebas: los selectores dependen de clases CSS | abierto |
-| [5](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/5)| La ventana cambia de tamaño al cargar las fuentes: mostrar una pantalla de inicio mientras cargan | mejora | — | Investigando una falla intermitente en CI ([escenario](selenium/features/inicio.feature#L6)) | cerrado: pantalla de arranque |
+| [5](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/5)| La ventana cambia de tamaño al cargar las fuentes: mostrar una pantalla de inicio mientras cargan | mejora | — | Investigando una falla intermitente en CI ([escenario](selenium/features/inicio.feature#L7)) | cerrado: pantalla de arranque |
+| [6](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/6)| Falta el favicon: ícono genérico en la pestaña y error 404 en la consola | bug | baja | Smoke test ([escenario](selenium/features/inicio.feature#L15)) | abierto |
 
-La severidad mide el impacto en el usuario, no la urgencia: #1 es media porque el propósito del Portafolio es visual; #2 es baja porque casi nadie cambia el tema del sistema mientras navega. #5 es una mejora con prioridad alta y complejidad baja: es lo primero que ve quien entra. Ya está cerrado.
+La severidad mide el impacto en el usuario, no la urgencia: #1 es media porque el propósito del Portafolio es visual; #2 es baja porque casi nadie cambia el tema del sistema mientras navega. #5 es una mejora con prioridad alta y complejidad baja: es lo primero que ve quien entra. Ya está cerrado. #6 es baja: no impide usar nada; es presentación.
 
 ## Pruebas realizadas
 
@@ -35,14 +36,15 @@ Cada enlace lleva al escenario en su archivo `.feature`.
 - [Minimizar deja la ventana en la barra de tareas](selenium/features/botones.feature#L12)
 - [Maximizar y restaurar](selenium/features/botones.feature#L16)
 - [Abrir una ventana minimizada la devuelve a donde estaba](selenium/features/botones.feature#L23)
+- [Cerrar la ventana y volver a abrirla desde su ícono](selenium/features/botones.feature#L31) (smoke)
 
 **[Mover](selenium/features/mover.feature)**
-- [Arrastrar la ventana por la barra de título](selenium/features/mover.feature#L9)
-- [La ventana no se pierde al arrastrarla al borde derecho, inferior o superior](selenium/features/mover.feature#L14) (3 casos)
-- [La ventana no se pierde al arrastrarla al borde izquierdo](selenium/features/mover.feature#L26)
-- [Recargar mantiene la posición](selenium/features/mover.feature#L32)
-- [Una posición y un tamaño absurdos guardados se acomodan](selenium/features/mover.feature#L38)
-- [Un escritorio guardado dañado se ignora](selenium/features/mover.feature#L46)
+- [Arrastrar la ventana por la barra de título](selenium/features/mover.feature#L10) (smoke)
+- [La ventana no se pierde al arrastrarla al borde derecho, inferior o superior](selenium/features/mover.feature#L15) (3 casos)
+- [La ventana no se pierde al arrastrarla al borde izquierdo](selenium/features/mover.feature#L27)
+- [Recargar mantiene la posición](selenium/features/mover.feature#L33)
+- [Una posición y un tamaño absurdos guardados se acomodan](selenium/features/mover.feature#L39)
+- [Un escritorio guardado dañado se ignora](selenium/features/mover.feature#L47)
 
 **[Redimensionado](selenium/features/redimensionado.feature)**
 - [Agrandar desde la esquina](selenium/features/redimensionado.feature#L10)
@@ -54,10 +56,24 @@ Cada enlace lleva al escenario en su archivo `.feature`.
 **[Barra de tareas](selenium/features/barra-de-tareas.feature)**
 - [El botón de tarea minimiza y restaura la ventana](selenium/features/barra-de-tareas.feature#L9)
 - [Cambiar de español a inglés no deja contenido fuera de la vista](selenium/features/barra-de-tareas.feature#L16) (640 y 500 px)
-- [Cambiar de inglés a español no deja contenido fuera de la vista](selenium/features/barra-de-tareas.feature#L26) (640 px pasa; [500 px falla](selenium/features/barra-de-tareas.feature#L38), `@known-issue` → [#1](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1))
+- [Cambiar de inglés a español no deja contenido fuera de la vista](selenium/features/barra-de-tareas.feature#L27) (640 px pasa; [500 px falla](selenium/features/barra-de-tareas.feature#L39), `@known-issue` → [#1](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1))
+- [Cambiar el idioma cambia el título de la ventana](selenium/features/barra-de-tareas.feature#L45) (smoke)
 
 **[Inicio](selenium/features/inicio.feature)**
-- [La ventana no cambia de tamaño cuando terminan de cargar las fuentes](selenium/features/inicio.feature#L6) (regresión del [#5](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/5), pasa)
+- [La ventana no cambia de tamaño cuando terminan de cargar las fuentes](selenium/features/inicio.feature#L7) (regresión del [#5](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/5), pasa)
+- [El Portafolio carga sin errores](selenium/features/inicio.feature#L16) (smoke; falla, `@known-issue` → [#6](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/6))
+
+## Smoke y regresión
+
+- **Smoke** (`@smoke`, 4 escenarios, ~5 s en Playwright): el camino que haría cualquier visitante. Carga sin errores, cerrar y reabrir desde el ícono, arrastrar, cambiar el idioma. Corre solo en cada PR.
+- **Regresión**: la suite completa. Corre con **Run workflow** y antes de cada merge.
+- **Trazabilidad**: cada escenario nacido de un issue lleva `@issue-N`, y el que falla por un issue abierto, `@known-issue`. En los PR el filtro es `@smoke and not @known-issue`: una falla ya reportada no bloquea un PR, pero sigue visible en la suite completa.
+
+```sh
+npm test -- --tags "@smoke and not @known-issue"        # Selenium, como en un PR
+npm test -- --grep @smoke --grep-invert @known-issue    # Playwright, como en un PR
+npx cucumber-js --tags @issue-5                         # la regresión de un issue
+```
 
 ## Decisiones
 
@@ -74,7 +90,7 @@ Cada enlace lleva al escenario en su archivo `.feature`.
 
 El workflow [Pruebas](.github/workflows/pruebas.yml) corre las suites de Selenium y de Playwright en paralelo, en runners Ubuntu con Chrome headless, y sube cada reporte de Cucumber como artifact (`reporte-selenium`, `reporte-playwright`). Se lanza a mano desde **Actions → Pruebas → Run workflow**; para correrlo en tu cuenta, haz fork del repo.
 
-Resultado esperado en cada job: **rojo, con 23 escenarios: 22 pasan y 1 falla** (el `@known-issue` del [#1](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1)).
+Con **Run workflow** corre la suite completa; resultado esperado en cada job: **rojo, con 26 escenarios: 24 pasan y 2 fallan** (los `@known-issue` del [#1](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/1) y del [#6](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/6)). En cada **PR** corre solo el smoke sin fallas conocidas, y debe quedar en verde.
 
 ### Problema encontrado: las pruebas dependían del idioma del equipo
 
@@ -95,7 +111,7 @@ Resultado esperado en cada job: **rojo, con 23 escenarios: 22 pasan y 1 falla** 
 
 ## Selenium vs Playwright
 
-Los mismos 5 `.feature` ([Selenium](selenium/features), [Playwright](playwright/features)) contra el mismo Chrome. Ambas suites dan el mismo resultado: 22 pasan y falla el #1 con los mismos números (`contenido 437 px en 397 px visibles`). El escenario del #5 falló en ambas con `alto: esperaba 494.72, obtuvo 416.86` hasta que se corrigió.
+Los mismos 5 `.feature` ([Selenium](selenium/features), [Playwright](playwright/features)) contra el mismo Chrome. Ambas suites dan el mismo resultado: 24 pasan y fallan el #1 (`contenido 437 px en 397 px visibles`) y el #6 (404 del favicon en la consola). El escenario del #5 falló en ambas con `alto: esperaba 494.72, obtuvo 416.86` hasta que se corrigió.
 
 | | Selenium 4.55 | Playwright 1.66 + playwright-bdd |
 |---|---|---|

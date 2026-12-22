@@ -1,7 +1,8 @@
 name: Pruebas
 
 on:
-  workflow_dispatch:   # solo con el botón "Run workflow"
+  workflow_dispatch:   # botón "Run workflow": suite completa
+  pull_request:        # en cada PR: solo el smoke, sin fallas ya reportadas
 
 jobs:
   selenium:
@@ -17,8 +18,8 @@ jobs:
           cache: npm
           cache-dependency-path: selenium/package-lock.json
       - run: npm ci
-      # Incluye @known-issue: el run queda en rojo hasta que se arregle el issue #1
-      - run: npm test
+      # Run workflow incluye @known-issue (queda en rojo mientras haya issues abiertos); en un PR, solo el smoke
+      - run: npm test ${{ github.event_name == 'pull_request' && '-- --tags "@smoke and not @known-issue"' || '' }}
       - uses: actions/upload-artifact@v7
         if: always()   # sube el reporte aunque falle
         with:
@@ -39,8 +40,8 @@ jobs:
           cache-dependency-path: playwright/package-lock.json
       - run: npm ci
       # usa el Chrome del runner (channel: "chrome"): no hace falta playwright install
-      # Incluye @known-issue: el run queda en rojo hasta que se arregle el issue #1
-      - run: npm test
+      # Run workflow incluye @known-issue (queda en rojo mientras haya issues abiertos); en un PR, solo el smoke
+      - run: npm test ${{ github.event_name == 'pull_request' && '-- --grep @smoke --grep-invert @known-issue' || '' }}
       - uses: actions/upload-artifact@v7
         if: always()   # sube el reporte aunque falle
         with:

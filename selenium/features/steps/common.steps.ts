@@ -1,6 +1,6 @@
 import {Given, Then, When} from "@cucumber/cucumber"
 import assert from "node:assert/strict"
-import {By} from "selenium-webdriver"
+import {By, logging} from "selenium-webdriver"
 import {config} from "../../config.ts"
 import {assertClose, DESKTOP_STORAGE_KEY, desktopRect, findWindow, rectOf, waitForWindow} from "../support/windows.ts"
 import type {PortfolioWorld} from "../support/world.ts"
@@ -77,4 +77,13 @@ Then("quedan visibles los botones más {int} px de la ventana {string}", async f
     const visibleWidth = Math.min(rect.x + rect.width, desktop.x + desktop.width) - Math.max(rect.x, desktop.x)
     const required = controls.width + minVisible
     assert.ok(visibleWidth >= required - config.tolerancePx, `solo ${visibleWidth} px visibles de ancho; se exigen ${required} (botones ${controls.width} + ${minVisible})`)
+})
+
+Then("se ve la ventana {string}", async function (this: PortfolioWorld, title: string) {
+    await waitForWindow(this.driver, title)
+})
+
+Then("la consola del navegador no tiene errores", async function (this: PortfolioWorld) {
+    const errors = (await this.driver.manage().logs().get(logging.Type.BROWSER)).filter(entry => entry.level.value >= logging.Level.SEVERE.value)
+    assert.deepEqual(errors.map(entry => entry.message), [], "La consola tiene errores")
 })

@@ -72,3 +72,11 @@ Then("quedan visibles los botones más {int} px de la ventana {string}", async (
     expect(visible.width, `solo ${visible.width} px visibles de ancho; se exigen ${required} (botones ${controls.width} + ${minVisible})`)
         .toBeGreaterThanOrEqual(required - config.tolerancePx)
 })
+
+Then("se ve la ventana {string}", async ({page}, title: string) => {
+    await waitForWindow(page, title)
+})
+
+Then("la consola del navegador no tiene errores", async ({scenario}) => {
+    expect(scenario.consoleErrors, "La consola tiene errores").toEqual([])
+})

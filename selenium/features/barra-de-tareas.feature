@@ -23,6 +23,7 @@ Característica: Barra de tareas
       | 640   |
       | 500   |
 
+  @issue-1
   Esquema del escenario: Cambiar de inglés a español con la ventana de <ancho> px no deja contenido fuera de la vista
     Dado cambio el idioma desde la barra de tareas
     Y ajusto la ventana "MS-DOS Prompt" a <ancho> px de ancho y a la altura mínima sin scroll
@@ -39,3 +40,10 @@ Característica: Barra de tareas
     Ejemplos:
       | ancho |
       | 500   |
+
+  @smoke
+  Escenario: Cambiar el idioma cambia el título de la ventana
+    Cuando cambio el idioma desde la barra de tareas
+    Entonces se ve la ventana "MS-DOS Prompt"
+    Cuando cambio el idioma desde la barra de tareas
+    Entonces se ve la ventana "Símbolo de MS-DOS"

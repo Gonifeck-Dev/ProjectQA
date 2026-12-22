@@ -6,6 +6,7 @@ Característica: Mover la ventana
   Antecedentes:
     Dado que abro el Portafolio
 
+  @smoke
   Escenario: Arrastrar la ventana por la barra de título
     Dado anoto la posición y el tamaño de la ventana "Símbolo de MS-DOS"
     Cuando arrastro la ventana "Símbolo de MS-DOS" -100 px en horizontal y 50 px en vertical

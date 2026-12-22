@@ -26,3 +26,9 @@ Característica: Botones de la ventana
     Cuando hago clic en "Minimizar" de la ventana "Símbolo de MS-DOS"
     Y abro la app "Símbolo de MS-DOS" desde su ícono del escritorio
     Entonces la ventana "Símbolo de MS-DOS" se ve en la posición y el tamaño anotados
+
+  @smoke
+  Escenario: Cerrar la ventana y volver a abrirla desde su ícono
+    Cuando hago clic en "Cerrar" de la ventana "Símbolo de MS-DOS"
+    Y abro la app "Símbolo de MS-DOS" desde su ícono del escritorio
+    Entonces se ve la ventana "Símbolo de MS-DOS"
