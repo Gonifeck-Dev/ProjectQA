@@ -58,3 +58,14 @@ When("arrastro la esquina de la ventana {string} {int} px de ancho y {int} px de
     // espera un cuadro: el Portafolio dibuja el nuevo tamaño en el siguiente render
     await this.driver.executeAsyncScript("requestAnimationFrame(() => arguments[arguments.length - 1]())")
 })
+
+When("arrastro el borde izquierdo de la ventana {string} {int} px hacia la izquierda sin soltar", async function (this: PortfolioWorld, title: string, distance: number) {
+    const rect = await rectOf(this.driver, await findWindow(this.driver, title))
+    // el borde de redimensionado de react-rnd cubre los primeros px de la ventana
+    const startX = Math.round(rect.x + 2)
+    const startY = Math.round(rect.y + rect.height / 2)
+    let actions = this.driver.actions().move({origin: Origin.VIEWPORT, x: startX, y: startY}).press()
+    for (let step = 1; step <= 5; step++) actions = actions.move({origin: Origin.VIEWPORT, x: Math.round(startX - distance * step / 5), y: startY, duration: 20})
+    await actions.perform()
+    await this.driver.executeAsyncScript("requestAnimationFrame(() => arguments[arguments.length - 1]())")
+})

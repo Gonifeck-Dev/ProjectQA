@@ -6,7 +6,7 @@ k6 planificado para después.
 
 ## Resultado
 
-**27 escenarios: 26 pasan y 1 falla conocida** (#6), verificado con Playwright tras cerrar el #1 y el #7 (ejecución del 2026-12-21).
+**28 escenarios: 27 pasan y 1 falla conocida** (#6), verificado con Playwright tras cerrar el #1 y el #7 (ejecución del 2026-12-21).
 
 - Reportes de Cucumber de [Selenium](https://gonifeck-dev.github.io/ProyectQA/selenium.html) y de [Playwright](https://gonifeck-dev.github.io/ProyectQA/playwright.html): cada paso, su duración y, en la falla, captura de pantalla y log de consola.
 - [Página de reportes](https://gonifeck-dev.github.io/ProyectQA/)
@@ -54,6 +54,7 @@ Cada enlace lleva al escenario en su archivo `.feature`.
 - [A 767 px el Portafolio pasa a modo teléfono y la ventana no se mueve](selenium/features/redimensionado.feature#L27)
 - [A 768 px el Portafolio sigue en modo escritorio](selenium/features/redimensionado.feature#L38)
 - [La ventana cambia de tamaño mientras se arrastra la esquina](selenium/features/redimensionado.feature#L45) (regresión del [#7](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/7))
+- [La ventana cambia de tamaño mientras se arrastra el borde izquierdo](selenium/features/redimensionado.feature#L52) (regresión del [#7](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/7))
 
 **[Barra de tareas](selenium/features/barra-de-tareas.feature)**
 - [El botón de tarea minimiza y restaura la ventana](selenium/features/barra-de-tareas.feature#L9)
@@ -110,7 +111,7 @@ Selenium no se usa para verificar issues: corre la suite completa con **Run work
 
 El workflow [Pruebas](.github/workflows/pruebas.yml) corre las suites de Selenium y de Playwright en paralelo, en runners Ubuntu con Chrome headless, y sube cada reporte de Cucumber como artifact (`reporte-selenium`, `reporte-playwright`). Se lanza a mano desde **Actions → Pruebas → Run workflow**; para correrlo en tu cuenta, haz fork del repo.
 
-Con **Run workflow** corre la suite completa; resultado esperado en cada job: **rojo, con 27 escenarios: 26 pasan y 1 falla** (el `@known-issue` del [#6](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/6)). En cada **PR** corre solo el smoke sin fallas conocidas, y debe quedar en verde.
+Con **Run workflow** corre la suite completa; resultado esperado en cada job: **rojo, con 28 escenarios: 27 pasan y 1 falla** (el `@known-issue` del [#6](https://github.com/Gonifeck-Dev/gonifeck-dev.github.io/issues/6)). En cada **PR** corre solo el smoke sin fallas conocidas, y debe quedar en verde.
 
 ### Problema encontrado: las pruebas dependían del idioma del equipo
 

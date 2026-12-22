@@ -46,3 +46,11 @@ Característica: Redimensionar la ventana
     Dado anoto la posición y el tamaño de la ventana "Símbolo de MS-DOS"
     Cuando arrastro la esquina de la ventana "Símbolo de MS-DOS" 40 px de ancho y 40 px de alto sin soltar
     Entonces la ventana "Símbolo de MS-DOS" creció 40 px de ancho y 40 px de alto
+
+  # Regresión del issue #7 (cerrado): el bug también ocurría desde el borde izquierdo.
+  @issue-7
+  Escenario: La ventana cambia de tamaño mientras se arrastra el borde izquierdo
+    Dado anoto la posición y el tamaño de la ventana "Símbolo de MS-DOS"
+    Cuando arrastro el borde izquierdo de la ventana "Símbolo de MS-DOS" 40 px hacia la izquierda sin soltar
+    Entonces la ventana "Símbolo de MS-DOS" creció 40 px de ancho y 0 px de alto
+    Y la ventana "Símbolo de MS-DOS" se desplazó -40 px en horizontal y 0 px en vertical
